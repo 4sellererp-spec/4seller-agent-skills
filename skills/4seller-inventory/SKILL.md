@@ -35,9 +35,9 @@ they belong to another tenant.
 
 ## 1. Current stock quantity
 
-- To look a product up by its merchant code, pass `sku` — it matches exactly and resolves the
-  internal ID server-side (verified). `skuIdList` is **still ignored by the server**, so for several
-  codes either query them one at a time or filter rows client-side by `skuId`.
+- Look a product up by merchant code with `sku` — exact match, resolved to the internal ID
+  server-side. When you already hold several internal ids (for example from an earlier page), pass
+  `skuIdList` (up to 100) — it filters on the server. Both verified 2026-12-03.
 - Narrow the scan with `warehouseId` or the quantity ranges; `pageSize` defaults to 20 and caps
   at 100, so ask for 100 explicitly.
 - Paginate with `pageCurrent` / `pageSize` until `page * pageSize >= total`; de-duplicate on
