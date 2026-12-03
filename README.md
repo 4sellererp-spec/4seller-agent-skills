@@ -21,7 +21,7 @@ Neither skill publishes to a marketplace; publishing stays a user action inside 
 ### Claude Code plugin (skills + MCP connection)
 
 ```text
-/plugin marketplace add 4seller/4seller-agent-skills
+/plugin marketplace add 4sellererp-spec/4seller-agent-skills
 /plugin install 4seller@4seller-agent-skills
 ```
 
@@ -46,7 +46,7 @@ Claude-compatible `.claude-plugin/marketplace.json`. Confirm the server afterwar
 ### skills CLI (any supported agent)
 
 ```bash
-npx skills add 4seller/4seller-agent-skills
+npx skills add 4sellererp-spec/4seller-agent-skills
 ```
 
 This installs skills only — connect the MCP server yourself:
