@@ -1,6 +1,6 @@
 # MCP tools (4Seller inventory)
 
-Verified against the live endpoint on 2026-11-24. The live schema and responses remain
+Verified against the live endpoint on 2026-12-03. The live schema and responses remain
 authoritative; re-verify after server changes.
 
 ## `list_stores`
@@ -28,16 +28,18 @@ No parameters. Returns a bare array (no `total`/`records` envelope).
 | `pageCurrent` | integer | no | `1` | 1-based |
 | `pageSize` | integer | no | `20`, max `100` | Request ≥ 100 explicitly when scanning |
 | `sku` | string | no | — | **Works**: exact match on the merchant SKU code, resolved to the internal ID server-side |
-| `skuIdList` | array of integers | no | max 100 ids | ⚠ **Ignored by the server** — see below |
+| `skuIdList` | array of integers | no | max 100 ids | **Works** (verified 2026-12-03); >100 ids is rejected |
 
-**Verified limitation (2026-11-25):** passing `skuIdList` (integer or string ids) still does **not**
-filter — the response keeps the unfiltered `total` and returns unrelated rows. Filter by `skuId`
-client-side after fetching, or narrow with `warehouseId` and quantity ranges.
+**Fixed 2026-12-03** (it was a verified limitation on 2026-11-25): `skuIdList` now filters on the
+server. `{"skuIdList":[87474270311]}` returned `total: 1` where the unfiltered call returned
+`5413`; unknown ids are ignored without breaking the rest of the list; more than 100 ids fails
+with `skuIdList size must not exceed 100`.
 
-**Prefer `sku` for code lookups.** `sku` matches the merchant code exactly and resolves to the
-internal ID on the server, e.g. `{"sku": "test--23322338"}` returned `total: 1`. It accepts a single
-code, not a list; for several codes, query them one by one or filter client-side. Verified
-2026-11-25.
+**`sku` vs `skuIdList`.** `sku` takes one merchant code and resolves it to the internal id
+server-side — use it when you have a single code, e.g. `{"sku": "test--23322338"}` → `total: 1`.
+`skuIdList` takes up to 100 internal `skuId` values — use it when you already hold ids (for example
+from an earlier `list_inventory` page) and want one call for several SKUs. Both verified
+2026-12-03.
 
 ### Returns
 
@@ -82,7 +84,7 @@ and treat a conflicting duplicate as a data problem rather than an average.
 | `referenceNumber` | string | no | Fuzzy match on the related document number |
 | `pageCurrent` / `pageSize` | integer | no | `1` / `20`, max `100` |
 | `sku` | string | no | Exact merchant SKU code; **works** (resolves the internal ID) |
-| `skuIdList` | array | no | max 100 — ⚠ **also ignored** (verified) |
+| `skuIdList` | array | no | max 100 — **works**, filters on the server (verified 2026-12-03) |
 
 ### Observed values (broader than the declared enum)
 
@@ -136,8 +138,9 @@ Same envelope (`pageCurrent`, `pageSize`, `total`, `records`). Each row:
 
 ## Verified behaviours worth remembering
 
-1. `sku` filters by merchant code (works); `skuIdList` is still ignored on both inventory tools —
-   filter client-side by `skuId` when you need several codes at once.
+1. `sku` filters by merchant code and `skuIdList` filters by internal id — both **work** on
+   `list_inventory` and `list_inventory_flows` (re-verified 2026-12-03; `skuIdList` used to be
+   ignored, so older notes may still claim it is broken). Max 100 ids per call.
 2. `pageSize` defaults to 20; always ask for 100 when scanning, and page until `page * pageSize >= total`.
 3. Empty result = no record under the filters, never zero stock.
 4. All values are a snapshot; platform back offices remain authoritative.
