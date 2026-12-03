@@ -118,12 +118,13 @@ the skills CLI scans, and `.mcp.json` registers the server for both plugin syste
 
 ## Verified limits and behaviours
 
-Verified against the live 4Seller MCP endpoint on 2026-11-24. Live schemas and responses remain
+Verified against the live 4Seller MCP endpoint on 2026-12-03. Live schemas and responses remain
 authoritative — re-verify after server changes.
 
-- `list_inventory`: `sku` filters by merchant code (exact match, resolves the internal ID);
-  `skuIdList` is **still ignored** by the server — filter by `skuId` client-side, or narrow with
-  `warehouseId` and quantity ranges. `list_inventory_flows` ignores `skuIdList` as well.
+- `list_inventory`: `sku` filters by merchant code (exact match, resolves the internal ID) and
+  `skuIdList` filters by internal id, max 100 per call. Both work on `list_inventory_flows` too.
+  An earlier note said `skuIdList` was ignored by the server — that was fixed and re-verified
+  2026-12-03.
 - `pageSize` defaults to 20 and caps at 100; page until `page * pageSize >= total`.
 - Inventory flow queries span at most 92 days per call.
 - An empty result means no record under those filters, never zero stock.
