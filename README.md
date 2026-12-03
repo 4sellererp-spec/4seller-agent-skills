@@ -3,6 +3,10 @@
 Agent Skills that let an AI assistant work with a seller's 4Seller ERP account through the
 4Seller MCP server — inventory and listing drafts, with explicit read/write boundaries.
 
+Stock changes made through the skills land in 4Seller. When **Inventory Sync** is enabled for a
+shop, 4Seller then pushes the new quantity to that sales channel, so the seller does not have to
+update every platform back office by hand.
+
 Install from this repository by URL. The repository is simultaneously a **Claude Code plugin**, a
 **Codex plugin**, and a **skills-CLI package**, so every route ships the same two skills. The plugin
 routes also declare the 4Seller MCP server (`.mcp.json`), so installing is what connects it.
@@ -125,6 +129,9 @@ authoritative — re-verify after server changes.
   `skuIdList` filters by internal id, max 100 per call. Both work on `list_inventory_flows` too.
   An earlier note said `skuIdList` was ignored by the server — that was fixed and re-verified
   2026-12-03.
+- Stock adjustments change 4Seller inventory only. Pushing the new quantity to a marketplace is
+  4Seller's own Inventory Sync feature: enable it per shop, and treat the sync as asynchronous —
+  a successful 4Seller write does not prove the platform state.
 - `pageSize` defaults to 20 and caps at 100; page until `page * pageSize >= total`.
 - Inventory flow queries span at most 92 days per call.
 - An empty result means no record under those filters, never zero stock.
