@@ -1,7 +1,7 @@
 # MCP tools (4Seller listing)
 
-Verified against the live endpoint on 2026-11-24. The live schema and responses remain
-authoritative; re-verify after server changes.
+Verified against the live endpoint on 2026-12-08 (`weightUnit` / `dimensionUnit` confirmed
+that day). The live schema and responses remain authoritative; re-verify after server changes.
 
 ## `list_stores`
 

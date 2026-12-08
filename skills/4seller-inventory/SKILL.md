@@ -2,7 +2,7 @@
 name: 4seller-inventory
 description: Query and adjust stock in 4Seller ERP through MCP. Reports current available and on-hand quantities by merchant SKU, internal SKU ID, warehouse or stock location; reads inventory flow (movement) history for a date range; and adjusts stock with a read-before-write check. Use when the user asks how much stock is left, where it is stored, what moved in or out, or wants a quantity increased or set — inventory, stock, available quantity, on-hand, reserved, warehouse stock, stock movement, inventory flow, adjust stock, quantity correction via their authorized 4Seller account.
 license: MIT
-compatibility: "Requires 4Seller MCP tools list_stores, list_inventory, list_inventory_flows, adjust_inventory."
+compatibility: "Requires 4Seller MCP tools list_stores, list_inventory, list_inventory_flows, adjust_inventory; third-party stock additionally uses list_third_party_warehouses and list_third_party_warehouse_inventory."
 ---
 
 # 4Seller inventory
