@@ -1,6 +1,7 @@
 # MCP tools (4Seller inventory)
 
-Verified against the live endpoint on 2026-12-03. The live schema and responses remain
+Verified against the live endpoint on 2026-12-08 (core inventory tools re-checked 2026-12-03;
+the 3PF tools verified 2026-12-08). The live schema and responses remain
 authoritative; re-verify after server changes.
 
 ## `list_stores`
@@ -160,8 +161,8 @@ Envelope (`records`, `total`, `pageSize`, `pageCurrent`). Each record:
 | `authId` | Authorization id — pass it to the inventory tool |
 | `platform` | Platform, i.e. the warehouse type |
 | `shopName`, `shopId` | Shop identity |
-| `syncSwitch` | `1` = inventory sync enabled for this authorization |
-| `syncProductStatus` | `1` = product sync enabled |
+| `syncSwitch` | Sync switch value; `1` reads as "on" but the flag was **not** behaviourally verified |
+| `syncProductStatus` | Product-sync switch; same caveat as `syncSwitch` |
 | `warehouses[]` | `warehouseId`, `warehouseName`, `country`, `city` |
 
 Verified 2026-12-08 on the test account: 9 records (JIFENG 4, SHOPIFY 3, AMAZON_FBA 2);
