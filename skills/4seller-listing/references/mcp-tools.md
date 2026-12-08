@@ -46,6 +46,8 @@ Only `authStatus = 1` and `supportPublish = true` are valid draft targets.
 | `inventory` | integer | Stock quantity; defaults to `1000` when absent |
 | `packageWeight` | number | `weightUnit`; defaults to grams when omitted |
 | `packageLength`, `packageWidth`, `packageHeight` | number | `dimensionUnit`; defaults to cm |
+| `weightUnit` | string | Unit for `packageWeight`, e.g. `g`. Declared explicitly since 2026-12-08 |
+| `dimensionUnit` | string | Unit for the package dimensions, e.g. `cm`. Declared explicitly since 2026-12-08 |
 | `itemSpecifics` | string | `name:value` lines; 4Seller maps these into the draft |
 | `identifierCode`, `identifierCodeType` | string | Barcode and its type, e.g. `UPC` / `EAN` / `ISBN` |
 | `hasVariant` | boolean | Derived from a non-empty `variants` array when omitted |

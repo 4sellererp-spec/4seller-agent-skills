@@ -136,6 +136,75 @@ Same envelope (`pageCurrent`, `pageSize`, `total`, `records`). Each row:
 - Response body not exercised in this verification (read-only checks only): read the live
   response before depending on its fields.
 
+## `list_third_party_warehouses`
+
+Lists third-party (3PF) warehouse authorizations: one record per authorized platform/shop, each
+carrying its warehouse list. **The record-level `platform` is the warehouse type** (JIFENG /
+GOODCANG / SHOPIFY / AMAZON_FBA / WALMART_WFS …) — there is no separate `warehouseType` field
+(verified 2026-12-08).
+
+### Parameters
+
+| Param | Type | Required | Note |
+|---|---|---|---|
+| `platform` | string | no | Case-insensitive, e.g. `JIFENG` / `GOODCANG` / `SHOPIFY` / `AMAZON_FBA` / `WALMART_WFS` |
+| `warehouseName` | string | no | Fuzzy match on the ERP warehouse name; combines with `platform` |
+| `pageCurrent` / `pageSize` | integer | no | `1` / `20`, max `100` |
+
+### Returns
+
+Envelope (`records`, `total`, `pageSize`, `pageCurrent`). Each record:
+
+| Field | Meaning |
+|---|---|
+| `authId` | Authorization id — pass it to the inventory tool |
+| `platform` | Platform, i.e. the warehouse type |
+| `shopName`, `shopId` | Shop identity |
+| `syncSwitch` | `1` = inventory sync enabled for this authorization |
+| `syncProductStatus` | `1` = product sync enabled |
+| `warehouses[]` | `warehouseId`, `warehouseName`, `country`, `city` |
+
+Verified 2026-12-08 on the test account: 9 records (JIFENG 4, SHOPIFY 3, AMAZON_FBA 2);
+GOODCANG and WALMART_WFS returned 0 because that account has no authorization there.
+
+## `list_third_party_warehouse_inventory`
+
+Reads stock held in a third-party warehouse. These numbers come from the platform sync, **not**
+from 4Seller's own inventory records, so they carry different fields and a different snapshot time.
+
+### Parameters
+
+| Param | Type | Required | Note |
+|---|---|---|---|
+| `platform` | string | **yes** | From `list_third_party_warehouses` |
+| `authId` | integer | no | Narrow to one authorization |
+| `shopId` | integer | no | Narrow to one shop/account |
+| `warehouseId` | integer | no | From `warehouses[].warehouseId` |
+| `warehouseName` | string | no | Fuzzy match; can be combined with `sku` |
+| `sku` | string | no | **Fuzzy** match — unlike `list_inventory.sku`, which is exact |
+| `pageCurrent` / `pageSize` | integer | no | `1` / `20`, max `100` |
+
+### Returns
+
+Same envelope. Each row:
+
+| Field | Meaning |
+|---|---|
+| `inventoryId` | 3PF inventory record id |
+| `thirdPartyWarehouseId` | Warehouse id inside the platform |
+| `warehouseId`, `platform`, `shopName`, `serviceSite` | Which warehouse / shop / site |
+| `sku`, `skuId`, `msku`, `fnsku` | Identifiers (`fnsku` is the platform-side id, e.g. a Shopify inventory-item URI) |
+| `productName` | Product title |
+| `onHandQty`, `availableQty`, `reservedQty` | Core quantities |
+| `warehouseReservedQty` | Reserved inside the platform warehouse — not present on `list_inventory` |
+| `onWayQty`, `pendingQty`, `unavailableQty`, `freezeQty` | Inbound / pending / blocked / frozen |
+| `erpReservedQty` | Reserved by 4Seller orders |
+| `realAvailableQty` | Platform-side sellable number |
+| `lastSyncTime` | When the platform snapshot was taken |
+
+**Never merge these numbers with `list_inventory` rows.** They are two sources; report which one
+you used and attach `lastSyncTime`.
+
 ## Verified behaviours worth remembering
 
 1. `sku` filters by merchant code and `skuIdList` filters by internal id — both **work** on
@@ -144,3 +213,7 @@ Same envelope (`pageCurrent`, `pageSize`, `total`, `records`). Each row:
 2. `pageSize` defaults to 20; always ask for 100 when scanning, and page until `page * pageSize >= total`.
 3. Empty result = no record under the filters, never zero stock.
 4. All values are a snapshot; platform back offices remain authoritative.
+5. `list_third_party_warehouses.platform` **is** the warehouse type (JIFENG / GOODCANG /
+   SHOPIFY / AMAZON_FBA / WALMART_WFS). No `warehouseType` field exists on the warehouse list
+   (checked 2026-12-08 across 5 platforms). 3PF stock and ERP stock are separate numbers —
+   never sum them.

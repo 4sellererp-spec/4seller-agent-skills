@@ -46,6 +46,17 @@ they belong to another tenant.
   when it is "how many are physically there". Say which one you used.
 - An empty result means **no record under these filters**, not zero stock.
 
+### Third-party (3PF) warehouses
+
+Third-party stock is a **separate source**, not more rows in `list_inventory`.
+
+- Call `list_third_party_warehouses` first. The record's `platform` **is the warehouse type**
+  (JIFENG / GOODCANG / SHOPIFY / AMAZON_FBA / WALMART_WFS); there is no separate type field.
+- Then call `list_third_party_warehouse_inventory` with that `platform` (optionally narrowed by
+  `authId`, `shopId` or `warehouseId`). Its `sku` filter is **fuzzy**, unlike `list_inventory.sku`.
+- Report `realAvailableQty` with `lastSyncTime`. Never add these numbers to ERP rows — say which
+  source the answer came from.
+
 ## 2. Inventory flow query
 
 - Always request `startTime` and `endTime`; one query spans at most **92 days**, so split
