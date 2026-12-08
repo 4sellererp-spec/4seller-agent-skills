@@ -34,18 +34,20 @@ Skills are namespaced: `/4seller:4seller-inventory`.
 
 ### Codex plugin (skills + MCP connection, auth at install)
 
-Open the repository in Codex, then run `/plugins` and install **4Seller Agent Skills**. The
-marketplace entry sets `authentication: ON_INSTALL`, so the 4Seller OAuth prompt runs as part of the
-install. Command-line equivalents:
+If this repository is not already configured as a marketplace, add it first, then install the
+plugin:
 
 ```bash
-codex plugins list          # confirm the repo marketplace is visible
-codex plugins install 4seller
+codex plugin marketplace add 4sellererp-spec/4seller-agent-skills
+codex plugin add 4seller@4seller-agent-skills
 ```
 
-Codex reads the repo marketplace at `.agents/plugins/marketplace.json`, and also accepts a
-Claude-compatible `.claude-plugin/marketplace.json`. Confirm the server afterwards with
-`codex --print-tools` or `/mcp` inside a session.
+Inside a session, `/plugins` opens the plugin browser if you prefer the menu. The marketplace entry
+sets `authentication: ON_INSTALL`, so the 4Seller OAuth prompt runs as part of the install. Codex
+reads the repo marketplace at `.agents/plugins/marketplace.json`, and also accepts the
+Claude-compatible `.claude-plugin/marketplace.json`. `codex mcp list` shows which MCP servers Codex
+has on file, but that is configuration, not proof that a plugin-bundled server is live. To check the
+connection itself, open a new session after the install and use `/mcp`.
 
 ### skills CLI (any supported agent)
 
@@ -92,8 +94,9 @@ Pick one route per machine and stay on it. To inspect or clean up:
 ```text
 /plugin                                          # Claude Code: installed plugins
 /plugin uninstall 4seller@4seller-agent-skills
-codex plugins list                               # Codex
-codex plugins remove 4seller
+codex plugin list                                # Codex
+codex plugin remove 4seller@4seller-agent-skills
+codex plugin marketplace remove 4seller-agent-skills
 npx skills list                                  # skills CLI
 npx skills remove 4seller-inventory 4seller-listing
 ```
@@ -157,7 +160,7 @@ changes.
 
 - Keep the repository **public**: `npx skills add` and marketplace import need read access.
 - Suggested topics: `agent-skills`, `mcp`, `4seller`, `ecommerce`, `erp`.
-- Tag releases (`v0.1.0`) so users can pin.
+- Tag releases (`v0.1.8`) so users can pin.
 - Workspace admins can import the marketplace: *Workspace settings → Plugins → Add → Import
   marketplace*, repository URL only.
 

@@ -1,10 +1,21 @@
 {
   "name": "4seller",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "4Seller Agent Skills: query and adjust 4Seller stock — with Inventory Sync on, the new quantity reaches your sales channels — plus listing drafts from raw product data. Bundles the 4Seller MCP server.",
   "author": {
     "name": "4Seller"
   },
   "license": "MIT",
-  "homepage": "https://www.4seller.com"
+  "homepage": "https://www.4seller.com",
+  "repository": "https://github.com/4sellererp-spec/4seller-agent-skills",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "4Seller",
+    "shortDescription": "Query and adjust 4Seller stock, and turn raw product data into listing drafts.",
+    "longDescription": "Two skills over the 4Seller MCP server: stock levels, inventory flow history and stock adjustments; and listing drafts from spreadsheets, product URLs or pasted data for your authorized shops.",
+    "developerName": "4Seller",
+    "category": "Productivity",
+    "websiteURL": "https://www.4seller.com"
+  }
 }
