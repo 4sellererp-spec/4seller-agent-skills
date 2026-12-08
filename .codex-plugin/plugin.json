@@ -1,6 +1,6 @@
 {
   "name": "4seller",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "4Seller Agent Skills: query and adjust 4Seller stock — with Inventory Sync on, the new quantity reaches your sales channels — plus listing drafts from raw product data. Bundles the 4Seller MCP server.",
   "author": {
     "name": "4Seller"
