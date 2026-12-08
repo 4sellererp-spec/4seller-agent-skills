@@ -15,7 +15,7 @@ routes also declare the 4Seller MCP server (`.mcp.json`), so installing is what 
 
 | Skill | Capabilities | Writes? | MCP tools used |
 |---|---|---|---|
-| `4seller-inventory` | Current stock quantity, inventory flow history, stock adjustments | `adjust_inventory` only, with a read-before-write check | `list_stores`, `list_inventory`, `list_inventory_flows`, `adjust_inventory` |
+| `4seller-inventory` | Current stock quantity, inventory flow history, stock adjustments | `adjust_inventory` only, with a read-before-write check | `list_stores`, `list_inventory`, `list_inventory_flows`, `adjust_inventory`, `list_third_party_warehouses`, `list_third_party_warehouse_inventory` |
 | `4seller-listing` | Convert listing raw data (Excel/CSV/XLSX, product URLs, pasted data, API output) into listing drafts via the crawl box | `save_crawl_draft`, `create_listing_draft` | `list_stores`, `save_crawl_draft`, `create_listing_draft`, `get_draft_status` |
 
 Neither skill publishes to a marketplace; publishing stays a user action inside 4Seller.
@@ -122,8 +122,9 @@ the skills CLI scans, and `.mcp.json` registers the server for both plugin syste
 
 ## Verified limits and behaviours
 
-Verified against the live 4Seller MCP endpoint on 2026-12-03. Live schemas and responses remain
-authoritative — re-verify after server changes.
+Verified against the live 4Seller MCP endpoint on 2026-12-08 (the 3PF tools were
+verified the same day). Live schemas and responses remain authoritative — re-verify after server
+changes.
 
 - `list_inventory`: `sku` filters by merchant code (exact match, resolves the internal ID) and
   `skuIdList` filters by internal id, max 100 per call. Both work on `list_inventory_flows` too.
@@ -138,6 +139,11 @@ authoritative — re-verify after server changes.
 - Saving a price without an ISO 4217 `currency` is rejected.
 - `create_listing_draft` is not idempotent; a retry creates a second draft.
 - Amazon is out of scope for listing drafts.
+- Third-party (3PF) stock is read through `list_third_party_warehouses` +
+  `list_third_party_warehouse_inventory`; the warehouse record's `platform` is the warehouse type
+  (JIFENG / GOODCANG / SHOPIFY / AMAZON_FBA / WALMART_WFS), and `warehouseType` does not exist as a
+  field. 3PF numbers come from the platform sync and must never be summed with `list_inventory`
+  rows.
 
 ## Security
 
